@@ -8,20 +8,21 @@ Upload a PDF. Ask anything. Get answers grounded in your document.
 
 <br />
 
-[!Python](https://www.python.org/)
-[!FastAPI](https://fastapi.tiangolo.com/)
-[!Uvicorn](https://www.uvicorn.org/)
-[!Pydantic](https://docs.pydantic.dev/)
-[!ChromaDB](https://www.trychroma.com/)
-[!Groq](https://groq.com/)
-[!PyMuPDF](https://pymupdf.readthedocs.io/)
-[!sentence-transformers](https://www.sbert.net/)
-[!NumPy](https://numpy.org/)
-[!Requests](https://requests.readthedocs.io/)
-[!HTML5](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[!CSS3](https://developer.mozilla.org/en-US/docs/Web/CSS)
-[!JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Uvicorn](https://img.shields.io/badge/Uvicorn-05998B?logo=uvicorn&logoColor=white)](https://www.uvicorn.org/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-2E86C1)](https://www.trychroma.com/)
+[![Groq](https://img.shields.io/badge/Groq-F55036)](https://groq.com/)
+[![PyMuPDF](https://img.shields.io/badge/PyMuPDF-4B8BBE)](https://pymupdf.readthedocs.io/)
+[![sentence-transformers](https://img.shields.io/badge/sentence--transformers-FF6F00)](https://www.sbert.net/)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](https://numpy.org/)
+[![Requests](https://img.shields.io/badge/Requests-000000)](https://requests.readthedocs.io/)
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
+Also used: python-dotenv.
 
 </div>
 
