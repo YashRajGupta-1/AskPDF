@@ -8,11 +8,20 @@ Upload a PDF. Ask anything. Get answers grounded in your document.
 
 <br />
 
-[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![ChromaDB](https://img.shields.io/badge/ChromaDB-2E86C1)](https://www.trychroma.com/)
-[![Groq](https://img.shields.io/badge/Groq-F55036)](https://groq.com/)
-[![PyMuPDF](https://img.shields.io/badge/PyMuPDF-4B8BBE)](https://pymupdf.readthedocs.io/)
+[!Python](https://www.python.org/)
+[!FastAPI](https://fastapi.tiangolo.com/)
+[!Uvicorn](https://www.uvicorn.org/)
+[!Pydantic](https://docs.pydantic.dev/)
+[!ChromaDB](https://www.trychroma.com/)
+[!Groq](https://groq.com/)
+[!PyMuPDF](https://pymupdf.readthedocs.io/)
+[!sentence-transformers](https://www.sbert.net/)
+[!NumPy](https://numpy.org/)
+[!Requests](https://requests.readthedocs.io/)
+[!HTML5](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[!CSS3](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[!JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+Also used: python-dotenv.
 
 </div>
 
