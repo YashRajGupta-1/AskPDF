@@ -1,0 +1,51 @@
+import re # to find YES or NO in the reply
+import time # to wait between test calls, to avoid the groq rate limit
+from pipeline.generate import ask_llm # same llm call as router and generate
+
+def grade(question, chunks, web=False):
+    text = "\n\n".join(f"[{i+1}] {c['text']}" for i, c in enumerate(chunks)) # number the chunks, so the llm can point at them
+    extra = ""
+    if web: # web results only: a city-wise breakdown answers a country question
+        extra = "Values broken down by city or region count as answering a country-level question. Answer YES if the results contain relevant current values for the question, even if no single exact value exists.\n"
+    prompt = f"""Answer with one word only: YES or NO.
+YES only if the exact answer to the question is written in the chunks below. On-topic is not enough - the number or name must be there.
+{extra}NO if the exact answer is not in any chunk.
+
+Question: {question}
+
+Chunks:
+{text}"""
+    raw = ask_llm(prompt)
+    match = re.search(r"\b(YES|NO)\b", raw, re.I) # find the first YES or NO, whatever else it wrote
+    if not match:
+        return True # if it cannot be read, generate as before - do not block a good answer
+    return match.group(1).upper() == "YES"
+
+if __name__ == "__main__":
+    from pipeline.retrieve import retrieve # the real retriever, same chunks the app gets
+    DOC_ID = "DOS_ASSIGNMENT2-ef1035" # upload DOS_ASSIGNMENT2.pdf first, copy its doc_id from the uvicorn terminal
+    tests = [("How many sustainable development goals are there?", True), ("Which goal is about gender equality?", True), ("What does SDG 13 deal with?", True), ("What is Yash Raj Gupta's CGPA?", False), ("Who is the prime minister of India?", False)] # question, expected
+    score = 0 # count of correct answers
+    for question, expected in tests:
+        chunks = retrieve(DOC_ID, question) # top 8, with look-alikes included
+        print(f"chunks: {len(chunks)}") # how many chunks came back - up to 8
+        for c in chunks:
+            print("-", c["text"][:120]) # first 120 characters of each chunk
+        got = grade(question, chunks) # one call only, after the print loop
+        ok = got == expected
+        score += ok
+        print(f"{'PASS' if ok else 'FAIL'}: {question} -> {got}, expected {expected}")
+        time.sleep(5) # wait, so groq does not rate-limit
+    print(f"score: {score} / {len(tests)}")
+
+    # web test: city-wise prices should pass with web=True
+    from pipeline.web_search import search_web
+    from datetime import datetime
+    q = "What is petrol price in India?"
+    today = datetime.now().strftime("%B %d, %Y")
+    web_chunks = search_web(f"{q} {today}", max_results=5)
+    for c in web_chunks:
+        print(c["title"], "|", c["text"][:120]) # what search returned
+    print("grade strict:", grade(q, web_chunks)) # old behaviour
+    time.sleep(5)
+    print("grade web:", grade(q, web_chunks, web=True)) # new behaviour

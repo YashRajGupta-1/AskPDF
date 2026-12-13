@@ -36,7 +36,12 @@ async function ask() {
     headers:{'Content-Type':'application/json'},
     body: JSON.stringify({doc_id: docId, question: q})})).json();
   let html = `<p>${j.answer}</p><h4>Sources</h4><ul>`;
-  for (const c of j.citations) html += `<li>[${c.n}] page ${c.page} — ${c.snippet}…</li>`;
+  for (const c of j.citations) {
+  if (c.link)
+    html += `<li>[${c.n}] <a href="${c.link}" target="_blank">${c.title || c.link}</a> — ${c.snippet}…</li>`;
+  else
+    html += `<li>[${c.n}] page ${c.page} — ${c.snippet}…</li>`;
+}
   document.getElementById('answer').innerHTML = html + "</ul>";
 }
 </script>
