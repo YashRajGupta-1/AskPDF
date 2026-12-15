@@ -97,14 +97,21 @@ def _build_web_prompt(question: str, web_chunks: list[dict]) -> str:
         f"[{i + 1}] {c.get('title', 'Source')} ({c.get('link', '')}):\n{c['text']}"
         for i, c in enumerate(web_chunks)
     )
-    return (
+    prompt = (
         "Answer the question using ONLY the web search results below. "
-        "If sources give different values, use the one with the most recent date, and mention that date. "
+        "If sources give different values for the same thing, first count how many "
+        "independent sources support each value and prefer the value supported by "
+        "the most sources. Use the most recent date only as a tiebreaker between "
+        "values with equal support, because a recent date stamp on a page does not "
+        "prove its data is fresh or correct. Mention the date of the value you use. "
+        "If sources still conflict after this, say that sources disagree and give "
+        "the main values with their dates instead of picking one silently. "
         "If the value varies by city or region, say so and list the main ones. "
-        "Include inline source numbers like [1] or markdown links to support your facts. "
+        "Cite facts with inline source numbers like [1] or [2] only. "
         "If the results do not contain the answer, say you don't know.\n\n"
         f"Web Results:\n{context}\n\nQuestion: {question}"
     )
+    return prompt
 
 
 @app.post("/ask")
@@ -169,7 +176,7 @@ def ask(req: AskRequest):
     # Branch 3: Web Search Fallback (no PDF or PDF grader returned False)
     today = datetime.now().strftime("%B %d, %Y")  # date for live web queries only
     web_query = f"{rewritten} {today}" if live else rewritten
-    web_chunks = search_web(web_query, max_results=5)
+    web_chunks = search_web(web_query, max_results=10)
     web_ok = bool(web_chunks) and grade(rewritten, web_chunks, web=True)
     trace.append({
         "step": "web_search_and_grade",

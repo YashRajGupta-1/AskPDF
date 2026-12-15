@@ -21,4 +21,6 @@ def rerank(question, candidates, k=8):
         key=lambda x: float(x[1]),
         reverse=True,
     )[:k]
-    return [{"text": c["text"], "page": c["page"], "score": round(float(s), 4), "doc_id": c.get("doc_id")} for c, s in ranked[:k]] # carry the document tag through
+
+    # keep every original key, only add the score
+    return [{**c, "score": round(float(s), 4)} for c, s in ranked]

@@ -4,12 +4,17 @@ from pipeline.generate import ask_llm # same llm call as router and generate
 
 def grade(question, chunks, web=False):
     text = "\n\n".join(f"[{i+1}] {c['text']}" for i, c in enumerate(chunks)) # number the chunks, so the llm can point at them
-    extra = ""
-    if web: # web results only: a city-wise breakdown answers a country question
-        extra = "Values broken down by city or region count as answering a country-level question. Answer YES if the results contain relevant current values for the question, even if no single exact value exists.\n"
+    if web: # web results: conflicting values are still answerable, generate reconciles them
+        rule = ("YES if the results contain relevant information that can answer the question, "
+                "even if different sources report different values or dates, and even if values "
+                "are broken down by city or region for a country-level question. "
+                "NO only if the results are off-topic or contain no relevant facts for the question.")
+    else: # pdf chunks: strict, the exact answer must be written there
+        rule = ("YES only if the exact answer to the question is written in the chunks below. "
+                "On-topic is not enough - the number or name must be there. "
+                "NO if the exact answer is not in any chunk.")
     prompt = f"""Answer with one word only: YES or NO.
-YES only if the exact answer to the question is written in the chunks below. On-topic is not enough - the number or name must be there.
-{extra}NO if the exact answer is not in any chunk.
+{rule}
 
 Question: {question}
 
@@ -38,12 +43,21 @@ if __name__ == "__main__":
         time.sleep(5) # wait, so groq does not rate-limit
     print(f"score: {score} / {len(tests)}")
 
+    # web test: conflicting prices should still pass with web=True
+    conflict_chunks = [
+        {"text": "Petrol price today in New Delhi is Rs. 102.12 per litre."},
+        {"text": "The average petrol price in New Delhi stands at 102.12 per litre today."},
+        {"text": "Petrol price in Delhi is 97.77 per litre as of 10 December 2026."},
+    ] # two sources agree, one disagrees - still answerable
+    print("grade web conflict:", grade("what is the price of petrol in delhi today?", conflict_chunks, web=True)) # expect True
+    time.sleep(5)
+
     # web test: city-wise prices should pass with web=True
     from pipeline.web_search import search_web
     from datetime import datetime
     q = "What is petrol price in India?"
     today = datetime.now().strftime("%B %d, %Y")
-    web_chunks = search_web(f"{q} {today}", max_results=5)
+    web_chunks = search_web(f"{q} {today}", max_results=10)
     for c in web_chunks:
         print(c["title"], "|", c["text"][:120]) # what search returned
     print("grade strict:", grade(q, web_chunks)) # old behaviour
