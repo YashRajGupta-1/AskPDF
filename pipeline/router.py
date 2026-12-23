@@ -6,6 +6,7 @@ from datetime import datetime  # today's date, for live questions
 
 LIVE_WORDS = re.compile(r"\b(today|right now|now|current|currently|latest|this week|this month)\b", re.I)  # words that force live
 DATED = re.compile(r"\b(19|20)\d{2}\b|\b(january|february|march|april|may|june|july|august|september|october|november|december)\b", re.I)  # explicit date or year
+META = re.compile(r"\b(which|what) (llm|model|ai model)\b|\b(who|what) are you\b|\byour (name|model|llm)\b|\bare you (chatgpt|gpt-?4|an ai|a human)\b|\bwhat can you do\b|\bhow do you work\b", re.I)  # questions about the assistant itself
 
 def _force_live(question, live):
     if DATED.search(question):  # a named date or year means not live, whatever the llm said
@@ -15,6 +16,8 @@ def _force_live(question, live):
     return live  # no strong signal, trust the llm
 
 def route(question, doc_subject=""):
+    if META.search(question):  # assistant identity questions never search the document or web
+        return {"route": "CHAT", "rewritten": question, "live": False}
     today = datetime.now().strftime("%B %d, %Y")  # e.g. December 12, 2026
     prompt = f"""You classify a user message for a Corrective RAG agent. Reply with JSON only, no other text.
     Today's date: {today}
@@ -24,7 +27,7 @@ Keys:
 - "live": true ONLY if the question asks for current, live, or changing facts (prices, weather, scores, current leaders, recent news) and does not already mention a date or year. Otherwise false.
 
 Rules:
-1. Choose "CHAT" ONLY for greetings, casual chitchat, politeness ("hi", "thanks", "good morning"), basic math, or simple timeless general knowledge completely unrelated to the uploaded document ("what is the capital of France?", "explain photosynthesis in simple words").
+1. Choose "CHAT" ONLY for greetings, casual chitchat, politeness ("hi", "thanks", "good morning"), basic math, questions about the assistant itself (its model, name, identity, or capabilities), or simple timeless general knowledge completely unrelated to the uploaded document ("what is the capital of France?", "explain photosynthesis in simple words").
 2. Choose "SEARCH" for everything else: any question about the uploaded document or its subject, specific facts/entities, or live/current information (scores, prices, current leaders, weather, news). It will be checked against the document first and fall back to web search if needed.
 
 Document subject: {doc_subject}
@@ -38,6 +41,8 @@ Examples:
 "What is the capital of France?" (when subject is SDGs) -> {{"route": "CHAT", "rewritten": "What is the capital of France?", "live": false}}
 "Hi" -> {{"route": "CHAT", "rewritten": "Hi", "live": false}}
 "what is 15 times 6?" -> {{"route": "CHAT", "rewritten": "what is 15 times 6?", "live": false}}
+"which LLM am I talking to?" -> {{"route": "CHAT", "rewritten": "which LLM am I talking to?", "live": false}}
+"what is your model?" -> {{"route": "CHAT", "rewritten": "what is your model?", "live": false}}
 
 Question: {question}"""
 
@@ -83,6 +88,9 @@ if __name__ == "__main__":  # full test, run with python -m pipeline.router
         ("explain photosynthesis in simple words", "CHAT", False),
         ("what is 15 times 6?", "CHAT", False),
         ("good morning", "CHAT", False),
+        ("which LLM am I talking to?", "CHAT", False),
+        ("what is your model?", "CHAT", False),
+        ("who are you?", "CHAT", False),
     ]
 
     correct = 0  # count of right routes and live flags
@@ -94,5 +102,5 @@ if __name__ == "__main__":  # full test, run with python -m pipeline.router
         print(q, "->", got_route, "expected:", expected_route, "| live:", got_live, "expected live:", expected_live, "| rewritten:", result["rewritten"])  # show everything
         if ok:  # add one when both are right
             correct += 1
-        time.sleep(6)  # wait 2 seconds before the next call
+        time.sleep(6)  # wait 6 seconds before the next call
     print("score:", correct, "/", len(tests))  # final count

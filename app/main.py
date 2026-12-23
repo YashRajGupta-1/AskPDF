@@ -92,6 +92,19 @@ def document_status(doc_id: str):
     }
 
 
+def _build_chat_prompt(question: str) -> str:
+    prompt = (
+        "You are AskPDF, a document question-answering assistant built by Yash Raj Gupta. "
+        "The language model answering this chat is openai/gpt-oss-20b, served through Groq. "
+        "The system uses all-MiniLM-L6-v2 embeddings and the BAAI/bge-reranker-base reranker. "
+        "If the user asks about your identity, model, name, or capabilities, answer using only these facts. "
+        "Never claim to be ChatGPT, GPT-4, a human, or any other model. "
+        "For other chat questions, answer directly and helpfully.\n\n"
+        f"Question: {question}"
+    )
+    return prompt
+
+
 def _build_web_prompt(question: str, web_chunks: list[dict]) -> str:
     context = "\n\n".join(
         f"[{i + 1}] {c.get('title', 'Source')} ({c.get('link', '')}):\n{c['text']}"
@@ -135,7 +148,7 @@ def ask(req: AskRequest):
 
     # Branch 1: CHAT -> Direct LLM response
     if decision == "CHAT":
-        answer = ask_llm(rewritten)
+        answer = ask_llm(_build_chat_prompt(rewritten))
         trace.append({"step": "chat_generate"})
         return {
             "answer": answer,
